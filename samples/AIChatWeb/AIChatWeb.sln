@@ -1,0 +1,34 @@
+
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{31DF0220-3EE2-4653-A060-304CACEADAFE}") = "AIChatWeb.AppHost", "AIChatWeb.AppHost\AIChatWeb.AppHost.csproj", "{16C226A9-C599-401B-91A4-2BA31AD0905D}"
+EndProject
+Project("{31DF0220-3EE2-4653-A060-304CACEADAFE}") = "AIChatWeb.ServiceDefaults", "AIChatWeb.ServiceDefaults\AIChatWeb.ServiceDefaults.csproj", "{EA9BAFBA-4FFE-474A-9310-BF444A68AAFE}"
+EndProject
+Project("{31DF0220-3EE2-4653-A060-304CACEADAFE}") = "AIChatWeb.Web", "AIChatWeb.Web\AIChatWeb.Web.csproj", "{4B4C105F-7D76-4A39-B2EF-3C4B23622486}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{16C226A9-C599-401B-91A4-2BA31AD0905D}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{16C226A9-C599-401B-91A4-2BA31AD0905D}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{16C226A9-C599-401B-91A4-2BA31AD0905D}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{16C226A9-C599-401B-91A4-2BA31AD0905D}.Release|Any CPU.Build.0 = Release|Any CPU
+		{EA9BAFBA-4FFE-474A-9310-BF444A68AAFE}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{EA9BAFBA-4FFE-474A-9310-BF444A68AAFE}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{EA9BAFBA-4FFE-474A-9310-BF444A68AAFE}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{EA9BAFBA-4FFE-474A-9310-BF444A68AAFE}.Release|Any CPU.Build.0 = Release|Any CPU
+		{4B4C105F-7D76-4A39-B2EF-3C4B23622486}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{4B4C105F-7D76-4A39-B2EF-3C4B23622486}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{4B4C105F-7D76-4A39-B2EF-3C4B23622486}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{4B4C105F-7D76-4A39-B2EF-3C4B23622486}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+EndGlobal
