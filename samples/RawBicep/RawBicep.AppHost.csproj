@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <UserSecretsId>3f0c5a3e-6c1d-4b47-9a7e-2a5d7f0e9b41</UserSecretsId>
+  </PropertyGroup>
+
+  <!-- Stock Aspire only: no reference to the prototype library. -->
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.AppHost" Version="17.0.0" />
+    <PackageReference Include="Aspire.Hosting.Foundry" Version="17.0.0-preview.1.26567.5" />
+  </ItemGroup>
+
+</Project>

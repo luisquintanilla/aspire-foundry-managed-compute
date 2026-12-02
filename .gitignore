@@ -24,3 +24,8 @@ NuGet.config.local
 
 # Verify snapshot test temporaries
 *.received.*
+
+# Publish/manifest output (may contain environment-specific values)
+out/
+aspire-output/
+aspire-manifest.json
