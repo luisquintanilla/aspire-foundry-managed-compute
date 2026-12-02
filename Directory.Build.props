@@ -1,0 +1,11 @@
+<Project>
+  <!-- Root of the repo: intentionally does not import any Directory.Build.props from parent folders. -->
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Deterministic>true</Deterministic>
+    <!-- Keep local paths out of PDBs and binaries. -->
+    <PathMap>$(MSBuildThisFileDirectory)=/_/</PathMap>
+  </PropertyGroup>
+</Project>

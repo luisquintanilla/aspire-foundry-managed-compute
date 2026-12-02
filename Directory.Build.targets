@@ -1,0 +1,3 @@
+<Project>
+  <!-- Root of the repo: intentionally does not import any Directory.Build.targets from parent folders. -->
+</Project>

@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Aspire.Hosting.Foundry.ManagedCompute/Aspire.Hosting.Foundry.ManagedCompute.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Aspire.Hosting.Foundry.ManagedCompute.Tests/Aspire.Hosting.Foundry.ManagedCompute.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/GenCatalog/GenCatalog.csproj" />
+  </Folder>
+</Solution>

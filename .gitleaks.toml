@@ -1,0 +1,50 @@
+# gitleaks configuration: default secret rules plus Azure environment identifiers that must never be
+# committed to this public repo (subscription/tenant IDs, ARM resource IDs, account endpoints).
+title = "aspire-foundry-managed-compute"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "azure-guid"
+description = "GUID (possible subscription, tenant, object or client ID)"
+regex = '''(?i)\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b'''
+keywords = ["-"]
+[[rules.allowlists]]
+description = "Well-known public GUIDs and per-project UserSecretsId values (not secrets)"
+condition = "OR"
+regexTarget = "line"
+regexes = [
+  '''00000000-0000-0000-0000-000000000000''',
+  '''53ca6127-db72-4b80-b1b0-d745d6d5456d''', # Foundry User role
+  '''a97b65f3-24c7-4388-baec-2e87135dc908''', # Cognitive Services User role
+  '''5e0bd9bd-7b93-4f28-af87-19fc36ad61bd''', # Cognitive Services OpenAI User role
+  '''11111111-2222-3333-4444-555555555555''', # documentation/test placeholder
+  '''<UserSecretsId>''',
+  '''redact\.ps1''',
+]
+
+[[rules]]
+id = "azure-subscription-resource-id"
+description = "ARM resource ID with a concrete subscription"
+regex = '''(?i)/subscriptions/[0-9a-f]{8}-[0-9a-f]{4}-'''
+keywords = ["/subscriptions/"]
+
+[[rules]]
+id = "azure-ai-endpoint"
+description = "Concrete Azure AI / Foundry account endpoint host"
+regex = '''(?i)\b[a-z0-9][a-z0-9-]{1,62}\.(services\.ai|openai|cognitiveservices)\.azure\.com'''
+keywords = ["azure.com"]
+[[rules.allowlists]]
+description = "Placeholders used in docs and code"
+regexTarget = "match"
+regexes = [
+  '''(?i)^(your-account|my-account|account|example|contoso|myaccount|myfoundry|foundry)\.''',
+]
+
+[[allowlists]]
+description = "Generated/third-party paths"
+paths = [
+  '''(^|/)(bin|obj|artifacts)/''',
+  '''wwwroot/lib/''',
+]

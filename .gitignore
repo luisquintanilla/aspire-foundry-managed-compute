@@ -1,0 +1,26 @@
+# Build output
+bin/
+obj/
+artifacts/
+*.binlog
+TestResults/
+
+# IDE / user files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+
+# Local environment and provisioning state - never commit
+.azure/
+.aspire/
+.env
+.env.*
+appsettings.*.local.json
+nuget.config.local
+NuGet.config.local
+*.local.json
+
+# Verify snapshot test temporaries
+*.received.*

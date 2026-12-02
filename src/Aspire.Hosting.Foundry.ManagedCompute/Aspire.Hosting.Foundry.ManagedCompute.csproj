@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>Aspire.Hosting.Foundry</RootNamespace>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <IsPackable>true</IsPackable>
+    <PackageId>Aspire.Hosting.Foundry.ManagedCompute.Prototype</PackageId>
+    <Description>Prototype: deploy Hugging Face models to Microsoft Foundry managed compute from an Aspire AppHost.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Aspire.Hosting.Foundry" Version="17.0.0-preview.1.26567.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Aspire.Hosting.Foundry.ManagedCompute.Tests" />
+  </ItemGroup>
+
+</Project>
