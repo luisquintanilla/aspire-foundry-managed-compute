@@ -1,27 +1,48 @@
+using Microsoft.Extensions.Configuration;
+using Aspire.Hosting.Foundry;
+
 var builder = DistributedApplication.CreateBuilder(args);
 
-// See https://learn.microsoft.com/dotnet/aspire/azure/local-provisioning#configuration
-// for instructions providing configuration values
-var openai = builder.AddAzureOpenAI("openai");
+// Azure settings (subscription, location, resource group) come from user secrets or environment variables, never
+// committed files. See README.md and https://aspire.dev/integrations/cloud/azure/local-provisioning/.
+var foundry = builder.AddFoundry("foundry");
 
-openai.AddDeployment(
-    name: "gpt-4o-mini",
-    modelName: "gpt-4o-mini",
-    modelVersion: "2024-07-18");
+// Managed compute runs on dedicated GPUs billed per hour while the deployment exists, even when idle. It is opt-in:
+//   dotnet user-secrets set ManagedCompute:AllowGpuDeployment true
+// Without the opt-in, "chat" is a standard serverless (pay-per-token) deployment so the app still runs.
+var managedCompute = builder.Configuration.GetSection("ManagedCompute");
+IResourceBuilder<IResourceWithConnectionString> chat;
+if (managedCompute.GetValue<bool>("AllowGpuDeployment"))
+{
+    var modelId = managedCompute["ChatModel"] ?? "google/gemma-4-26B-A4B-it";
+    var model = FoundryManagedComputeModel.HuggingFace.Find(modelId)
+        ?? throw new InvalidOperationException($"'{modelId}' is not in the generated managed compute catalog (ManagedCompute:ChatModel).");
 
-openai.AddDeployment(
-    name: "text-embedding-3-small",
-    modelName: "text-embedding-3-small",
-    modelVersion: "1");
+    var deployment = foundry.AddManagedComputeDeployment("chat", model);
+    if (managedCompute["ChatTemplate"] is { Length: > 0 } template)
+    {
+        deployment.WithDeploymentTemplate(template);
+    }
+
+    chat = deployment;
+}
+else
+{
+    chat = foundry.AddDeployment("chat", FoundryModel.OpenAI.Gpt4oMini);
+}
+
+var embeddings = foundry.AddDeployment("embeddings", FoundryModel.OpenAI.TextEmbedding3Small);
 
 var markitdown = builder.AddContainer("markitdown", "mcp/markitdown")
     .WithArgs("--http", "--host", "0.0.0.0", "--port", "3001")
     .WithHttpEndpoint(targetPort: 3001, name: "http");
 
-var webApp = builder.AddProject<Projects.AIChatWeb_Web>("aichatweb-app");
+var webApp = builder.AddDotnetProject("aichatweb-app", "../AIChatWeb.Web/AIChatWeb.Web.csproj");
 webApp
-    .WithReference(openai)
-    .WaitFor(openai);
+    .WithReference(chat)
+    .WithReference(embeddings)
+    .WaitFor(chat)
+    .WaitFor(embeddings);
 webApp
     .WithEnvironment("MARKITDOWN_MCP_URL", markitdown.GetEndpoint("http"));
 

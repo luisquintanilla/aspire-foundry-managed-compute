@@ -18,6 +18,54 @@ This incompatibility can be addressed by upgrading to Docker Desktop 4.41.1. See
 
 # Configure the AI Model Provider
 
+## Foundry managed compute (this prototype)
+
+This sample began as the pristine output of `dotnet new aichatweb --provider azureopenai --vector-store local --aspire`. That output is a separate commit, so `git diff` against it shows exactly what changed:
+
+- The AppHost uses Aspire 17 with `AddFoundry("foundry")`, which creates one Foundry (AIServices) account.
+- `chat` is a **managed compute deployment**: an open-weight Hugging Face model served on dedicated GPUs. It's created with `AddManagedComputeDeployment` from `src/Aspire.Hosting.Foundry.ManagedCompute`.
+- `embeddings` is a standard `text-embedding-3-small` deployment (GlobalStandard) on the same account.
+- The web app uses `Aspire.Azure.AI.Extensions.OpenAI`. Both clients target the account's `/openai/v1` endpoint and use Entra ID; no keys are involved.
+
+### Configuration (user secrets only, never committed)
+
+```bash
+cd AIChatWeb.AppHost
+dotnet user-secrets set Azure:SubscriptionId <your-subscription-id>
+dotnet user-secrets set Azure:Location eastus2
+dotnet user-secrets set Azure:ResourceGroup <your-resource-group>   # optional
+
+# Opt in to the paid GPU deployment (default: false)
+dotnet user-secrets set ManagedCompute:AllowGpuDeployment true
+# Optional overrides
+dotnet user-secrets set ManagedCompute:ChatModel google/gemma-4-26B-A4B-it
+dotnet user-secrets set ManagedCompute:ChatTemplate <deployment-template-name>
+```
+
+| Key | Default | Meaning |
+| --- | --- | --- |
+| `ManagedCompute:AllowGpuDeployment` | `false` | When `false`, `chat` falls back to a standard serverless `gpt-4o-mini` deployment, so the app runs without GPUs. |
+| `ManagedCompute:ChatModel` | `google/gemma-4-26B-A4B-it` | A Hugging Face ID or name from the generated catalog. Other candidates include `Qwen/Qwen3.8-27B`, `openai/gpt-oss-20b` and `ibm-granite/granite-4.2-30b`. |
+| `ManagedCompute:ChatTemplate` | catalog default (1×A100) | Overrides the deployment template, for example to use a different GPU SKU or context length. |
+
+> [!WARNING]
+> **Cost.** Managed compute bills per GPU-hour for as long as the deployment exists, even when idle. A 1×A100 costs roughly $4 per hour. You also need managed compute GPU quota in the region you choose.
+
+### Teardown
+
+Aspire does not delete Azure resources when the AppHost stops. When you're done, delete the GPU deployment, or the whole resource group:
+
+```bash
+# Managed compute deployments are a separate child type, so use az rest
+acct=$(az cognitiveservices account list -g <rg> --query "[0].id" -o tsv)
+az rest --method get    --url "https://management.azure.com$acct/managedComputeDeployments?api-version=2026-11-01"
+az rest --method delete --url "https://management.azure.com$acct/managedComputeDeployments/chat?api-version=2026-11-01"
+# ...or delete everything
+az group delete -n <rg> --yes --no-wait
+```
+
+Afterward, clear the cached provisioning state from user secrets (the `Azure:Deployments` keys) so the next run starts clean.
+
 ## Using Azure Provisioning
 
 The project is set up to automatically provision Azure resources. When running the app for the first time, you will be prompted to provide Azure configuration values. For detailed instructions, see the [Local Provisioning documentation](https://learn.microsoft.com/dotnet/aspire/azure/local-provisioning#configuration).

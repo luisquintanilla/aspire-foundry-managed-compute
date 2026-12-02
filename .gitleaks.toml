@@ -23,6 +23,9 @@ regexes = [
   '''<UserSecretsId>''',
   '''redact\.ps1''',
 ]
+[[rules.allowlists]]
+description = "Project type/instance GUIDs in solution files"
+paths = ['''\.sln$''']
 
 [[rules]]
 id = "azure-subscription-resource-id"

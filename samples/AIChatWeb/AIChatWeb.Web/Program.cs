@@ -7,12 +7,15 @@ var builder = WebApplication.CreateBuilder(args);
 builder.AddServiceDefaults();
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 
-var openai = builder.AddAzureOpenAIClient("openai");
-openai.AddChatClient("gpt-4o-mini")
+// "chat" is either a Foundry managed compute deployment (open model on dedicated GPUs) or a standard deployment;
+// both expose the account's OpenAI v1 endpoint, use Entra ID, and carry the deployment name in the connection string.
+builder.AddAzureOpenAIClient("chat")
+    .AddChatClient()
     .UseFunctionInvocation()
     .UseOpenTelemetry(configure: c =>
         c.EnableSensitiveData = builder.Environment.IsDevelopment());
-openai.AddEmbeddingGenerator("text-embedding-3-small");
+builder.AddAzureOpenAIClient("embeddings")
+    .AddEmbeddingGenerator();
 
 var vectorStorePath = Path.Combine(AppContext.BaseDirectory, "vector-store.db");
 var vectorStoreConnectionString = $"Data Source={vectorStorePath}";
