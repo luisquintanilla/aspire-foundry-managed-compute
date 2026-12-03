@@ -1,6 +1,6 @@
 # Draft: design issue for microsoft/aspire
 
-> **Status: draft, not filed.** This is the proposed text of a design issue for [microsoft/aspire](https://github.com/microsoft/aspire). It is filed only with an explicit go-ahead.
+> **Status: filed** as [microsoft/aspire#22912](https://github.com/microsoft/aspire/issues/22912) (reformatted to the upstream feature-request template). This file keeps the original draft text.
 
 ---
 
