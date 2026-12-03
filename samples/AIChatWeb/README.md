@@ -51,6 +51,9 @@ dotnet user-secrets set ManagedCompute:ChatTemplate <deployment-template-name>
 > [!WARNING]
 > **Cost.** Managed compute bills per GPU-hour for as long as the deployment exists, even when idle. A 1×A100 costs roughly $4 per hour. You also need managed compute GPU quota in the region you choose.
 
+> [!NOTE]
+> **First run takes ~20 minutes.** A GPU deployment takes about 20 minutes to reach `Succeeded` on 1×A100. The web app waits for `chat` (it shows as *Waiting* in the dashboard) until then. Later runs reuse the cached deployment and start in seconds. The default model was chosen from a four-model bake-off; see [`docs/spikes.md`](../../docs/spikes.md).
+
 ### Teardown
 
 Aspire does not delete Azure resources when the AppHost stops. When you're done, delete the GPU deployment, or the whole resource group:
@@ -64,7 +67,7 @@ az rest --method delete --url "https://management.azure.com$acct/managedComputeD
 az group delete -n <rg> --yes --no-wait
 ```
 
-Afterward, clear the cached provisioning state from user secrets (the `Azure:Deployments` keys) so the next run starts clean.
+Afterward, clear Aspire's cached provisioning state so the next run starts clean. The cache is the `Azure:Deployments:*` keys in `%USERPROFILE%\.aspire\secrets\<UserSecretsId>\Development.json` (`~/.aspire/secrets/...` on macOS and Linux), which `dotnet user-secrets list` doesn't show. Delete the file, or just the `Azure:Deployments:chat:*` keys if you deleted only the GPU deployment. The deployment module doesn't output `id`, so Aspire won't detect a deployment you deleted manually (see [`docs/gaps.md`](../../docs/gaps.md)).
 
 ## Using Azure Provisioning
 

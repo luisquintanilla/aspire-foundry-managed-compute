@@ -28,7 +28,11 @@ public class BicepTests
         Assert.Contains("acceleratorType: 'A100_80GB'", bicep);
         Assert.Contains("versionUpgradeOption: 'OnceNewDefaultVersionAvailable'", bicep);
         Assert.Contains("output name string = 'chat'", bicep);
-        Assert.Contains("output id string = chat.id", bicep);
+        Assert.Contains("output resourceId string = chat.id", bicep);
+
+        // Regression (Phase B e2e): Aspire's run-mode drift probe reads a cached "id" output and throws for this
+        // child type, which the resource provider doesn't list, so a second run failed to provision.
+        Assert.DoesNotContain("output id ", bicep);
     }
 
     [Fact]

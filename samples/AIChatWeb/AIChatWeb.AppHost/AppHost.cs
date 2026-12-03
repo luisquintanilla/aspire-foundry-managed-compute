@@ -28,10 +28,14 @@ if (managedCompute.GetValue<bool>("AllowGpuDeployment"))
 }
 else
 {
-    chat = foundry.AddDeployment("chat", FoundryModel.OpenAI.Gpt4oMini);
+    chat = foundry.AddDeployment("chat", FoundryModel.OpenAI.Gpt4oMini)
+        .WithProperties(d => d.SkuCapacity = 50);
 }
 
-var embeddings = foundry.AddDeployment("embeddings", FoundryModel.OpenAI.TextEmbedding3Small);
+// Aspire's default capacity (1K tokens/minute, 1 request per 10 seconds) is too low for document ingestion.
+// Serverless capacity is a rate limit, not a reservation: usage is still billed per token.
+var embeddings = foundry.AddDeployment("embeddings", FoundryModel.OpenAI.TextEmbedding3Small)
+    .WithProperties(d => d.SkuCapacity = 50);
 
 var markitdown = builder.AddContainer("markitdown", "mcp/markitdown")
     .WithArgs("--http", "--host", "0.0.0.0", "--port", "3001")

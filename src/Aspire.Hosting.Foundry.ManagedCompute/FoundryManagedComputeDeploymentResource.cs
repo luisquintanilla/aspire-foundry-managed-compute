@@ -16,7 +16,7 @@ namespace Aspire.Hosting.Foundry;
 /// </remarks>
 [Experimental(FoundryManagedComputeDiagnostics.ExperimentalId)]
 public class FoundryManagedComputeDeploymentResource
-    : AzureProvisionableAspireResourceWithParent<CognitiveServicesManagedComputeDeployment, FoundryResource>,
+    : AzureProvisionableAspireResource<CognitiveServicesManagedComputeDeployment>,
       IResourceWithConnectionString
 {
     /// <summary>The SKU name used for managed compute deployments.</summary>
@@ -35,12 +35,23 @@ public class FoundryManagedComputeDeploymentResource
         FoundryManagedComputeModel model,
         FoundryResource parent,
         Action<AzureResourceInfrastructure> configureInfrastructure)
-        : base(name, configureInfrastructure, parent)
+        : base(name, configureInfrastructure)
     {
+        ArgumentNullException.ThrowIfNull(parent);
         ArgumentNullException.ThrowIfNull(model);
+        Parent = parent;
         Model = model;
         DeploymentName = name;
     }
+
+    /// <summary>The parent Foundry account.</summary>
+    /// <remarks>
+    /// Deliberately not exposed through <see cref="IResourceWithParent"/>: in run mode the Azure provisioner copies a
+    /// parent's state (including <c>Running</c>) to every <see cref="IResourceWithParent"/> descendant, which would
+    /// release <c>WaitFor(deployment)</c> as soon as the account finishes, minutes before this separately deployed
+    /// module (and its GPUs) is ready. Dashboard nesting uses a parent relationship annotation instead.
+    /// </remarks>
+    public FoundryResource Parent { get; }
 
     /// <inheritdoc />
     public override string ResourceTypeDisplayName => "Microsoft Foundry Managed Compute Deployment";

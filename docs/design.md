@@ -38,7 +38,13 @@ builder.AddProject<Projects.Web>("web").WithReference(chat).WaitFor(chat);
 
 ## Bicep
 
-The deployment is emitted as its **own module**. It references the account through `foundry.outputs.name` and declares `parent: foundry`. Because it is a separate module, `PublishAsExisting`/`RunAsExisting` on the account work unchanged, and GPU deployments (slow, sometimes 15+ minutes) don't hold up the account module. Outputs: `id`, `name`.
+The deployment is emitted as its **own module**. It references the account through `foundry.outputs.name` and declares `parent: foundry`. Because it is a separate module, `PublishAsExisting`/`RunAsExisting` on the account work unchanged, and GPU deployments don't hold up the account module. They take ~20 minutes to reach `Succeeded` on 1×A100 (measured in Phase B). Outputs: `resourceId`, `name`. The resource ID is deliberately not named `id`. In run mode, Aspire probes a cached `id` output with `GenericResource.GetAsync`, which can't resolve an api-version for this child type, because the resource provider doesn't list it. That threw and failed provisioning on every run after the first. Without an `id` output Aspire skips the probe, so if you delete the deployment outside Aspire, also clear its cached state.
+
+## Parent relationship and `WaitFor`
+
+The deployment is nested under the account in the dashboard through a `ResourceRelationshipAnnotation` (`WithParentRelationship`). It deliberately does **not** implement `IResourceWithParent`, and it exposes the account through its own `Parent` property instead.
+
+The reason is how Aspire's run-mode provisioner reports state. When an Azure resource finishes provisioning, it copies that state to every `IResourceWithParent` descendant. Standard deployments are provisioned inside the account module, so that is correct for them. A managed compute deployment is provisioned by its own module, ~20 minutes after the account. As a descendant, it was marked `Running` when the account finished, and `WaitFor(chat)` released the web app before any GPU was ready. The Phase B e2e run found this; `ResourceTests.AccountStateIsNotPropagatedToTheDeployment` guards it. The upstream fix is to skip separately provisioned `IAzureResource` children in that propagation (see the [design issue draft](design-issue-draft.md)).
 
 ## Connection information
 
@@ -64,5 +70,6 @@ The default template prefers the fewest GPUs, then A100 > H100 > H200 > MI300X, 
 ## Cost and safety
 
 - GPU deployments bill per hour while they exist. The samples make them opt-in (`ManagedCompute:AllowGpuDeployment`) and document teardown.
+- There is no on-demand scale-to-zero. `WithInstances(0)` is accepted by ARM, but it is a dormant mode: inference returns 404 and scaling back to 1 took ~35 minutes (spike S4). Delete deployments you aren't using.
 - CI never has Azure credentials and never provisions anything.
 - Repository hygiene: no environment identifiers in source; Azure settings live in user secrets; gitleaks with custom rules runs in CI; [`tools/redact.ps1`](../tools/redact.ps1) scrubs logs before they are shared.

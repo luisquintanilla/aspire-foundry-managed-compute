@@ -110,4 +110,25 @@ public class ResourceTests
         var defaults = Assert.Single(foundry.Resource.Annotations.OfType<DefaultRoleAssignmentsAnnotation>());
         Assert.Equal(defaults.Roles.OrderBy(r => r.Id), annotation.Roles.OrderBy(r => r.Id));
     }
+
+    [Fact]
+    public void AccountStateIsNotPropagatedToTheDeployment()
+    {
+        var builder = TestApp.CreatePublishBuilder();
+        var foundry = builder.AddFoundry("foundry");
+        var chat = foundry.AddManagedComputeDeployment("chat", Gemma);
+        var embeddings = foundry.AddDeployment("embeddings", "text-embedding-3-small", "1", "OpenAI");
+
+        // Regression (found in the Phase B e2e run): Aspire's run-mode provisioner publishes the account's state to
+        // every IResourceWithParent descendant (the same lookup is built here). As a descendant, the deployment was
+        // marked Running when the account finished, so WaitFor(chat) released ~20 minutes before the GPUs were ready.
+        var children = builder.Resources.OfType<IResourceWithParent>().ToLookup(r => r.Parent)[foundry.Resource];
+        Assert.Contains(embeddings.Resource, children);
+        Assert.DoesNotContain(children, r => ReferenceEquals(r, chat.Resource));
+
+        // The dashboard still nests the deployment under the account.
+        var relationship = Assert.Single(chat.Resource.Annotations.OfType<ResourceRelationshipAnnotation>(), r => r.Type == "Parent");
+        Assert.Same(foundry.Resource, relationship.Resource);
+        Assert.Same(foundry.Resource, chat.Resource.Parent);
+    }
 }

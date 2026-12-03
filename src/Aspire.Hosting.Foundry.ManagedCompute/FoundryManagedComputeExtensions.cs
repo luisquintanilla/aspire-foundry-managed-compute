@@ -59,7 +59,8 @@ public static partial class FoundryManagedComputeExtensions
         resource.Annotations.Add(new ReferenceRoleAssignmentAnnotation(builder.Resource, roles));
 #pragma warning restore ASPIREAZURE003
 
-        return builder.ApplicationBuilder.AddResource(resource);
+        return builder.ApplicationBuilder.AddResource(resource)
+            .WithParentRelationship(builder);
     }
 
     /// <summary>
@@ -232,7 +233,9 @@ public static partial class FoundryManagedComputeExtensions
                 },
             });
 
-        infra.Add(new ProvisioningOutput("id", typeof(string)) { Value = deployment.Id });
+        // Not named "id": in run mode Aspire probes a cached "id" output with GenericResource.GetAsync, which can't resolve
+        // an api-version for this unlisted child type and fails provisioning on every run after the first.
+        infra.Add(new ProvisioningOutput("resourceId", typeof(string)) { Value = deployment.Id });
         infra.Add(new ProvisioningOutput("name", typeof(string)) { Value = deployment.Name });
     }
 }

@@ -11,6 +11,9 @@ Gaps found while building this prototype. Each item notes what the prototype doe
 | `AzureResourcePreparer` is internal, so a child resource can't extend role inference | `ReferenceRoleAssignmentAnnotation` on the deployment (`ASPIREAZURE003`, experimental) | Make child-resource role propagation first class. |
 | Targeted role assignments need a compute environment (for example Azure Container Apps) at publish time | Documented | No change needed; this is consistent with other Azure resources. |
 | Several deployments on one account become concurrent modules | Untested (paid) | Confirm ARM serializes deployments under one account, or add `dependsOn` chaining. |
+| The run-mode provisioner copies an account's state to every `IResourceWithParent` descendant, including separately provisioned Azure children | The deployment uses `WithParentRelationship` and its own `Parent` property instead of `IResourceWithParent`; otherwise `WaitFor` released ~20 minutes early | Skip children that are `IAzureResource`s with their own module. Foundry `ProjectResource`/`ConnectionResource` use the same base class and probably have the same issue. |
+| The run-mode drift probe (`IsMissingCachedResourceAsync`) calls `GenericResource.GetAsync` on a cached `id` output. That throws an uncaught `InvalidOperationException` for resource types the provider doesn't list (including `accounts/managedComputeDeployments`), and the resource shows "Failed to Provision" | The module outputs `resourceId` instead of `id`, so there is no drift detection. After deleting the deployment manually, clear its cached state | Catch `InvalidOperationException` (treat it as unknown), or pass an explicit api-version. |
+| `AddDeployment` defaults to `SkuCapacity = 1` (1K tokens per minute), which throttles RAG ingestion | The sample sets `SkuCapacity = 50` on embeddings | Consider a larger default, or document it in the templates. |
 | Polyglot AppHosts (`[AspireExport]`) | Not exported | Add exports when upstreamed. |
 | `Aspire.Azure.AI.OpenAI` client package retired | The sample uses `Aspire.Azure.AI.Extensions.OpenAI` | Template update: `aichatweb --aspire` still emits the retired package and `Aspire.AppHost.Sdk`. |
 
@@ -22,6 +25,10 @@ Gaps found while building this prototype. Each item notes what the prototype doe
 | No published Bicep types for the child type (BCP081) | Accepted; it compiles and deploys untyped |
 | The public registry has no default-template or accelerator metadata, while `hf azure` uses an authenticated `defaultDeploymentTemplate` | Heuristic default: fewest GPUs, then A100 > H100 > H200 > MI300X |
 | `H100_80GB` accelerator name not verified against a live deployment | Inferred from naming; S1 observed only A100, H200 and MI300X |
+| No on-demand scale-to-zero: capacity 0 is a dormant mode (inference 404s, ~35 min to scale back to 1) | Documented; samples recommend deleting the deployment |
+| `managedComputeCapacities` returned 404 for the GA api-version | Quota checked with `locations/usages` (`ManagedCompute.Global.*`) instead |
+| Subscriptions with a "disable local auth" policy reject `az cognitiveservices account create` | Not an issue for Aspire, whose account module already sets `disableLocalAuth: true` |
+| `GET /openai/v1/models` lists the serverless catalog, not managed compute deployments | Not needed; clients address the deployment by name. ARM exposes the routes in `properties.routes` |
 
 ## Catalog coverage
 
