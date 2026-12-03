@@ -59,6 +59,7 @@ naming and selection rules; it is never invoked at build or run time.
 | [`tests/`](tests) | Unit tests (Bicep shape, connection info, validation, catalog). No Azure access needed. |
 | [`samples/AIChatWeb`](samples/AIChatWeb) | `dotnet new aichatweb --aspire` template, switched to a managed compute chat model + standard embeddings. |
 | [`samples/RawBicep`](samples/RawBicep) | Zero-dependency fallback using only `ConfigureInfrastructure` on stock Aspire. |
+| [`repros/`](repros) | Single-file AppHosts reproducing two Aspire provisioning bugs found along the way (free to run). |
 | [`docs/`](docs) | [Design](docs/design.md), [spike results](docs/spikes.md), [gaps for upstreaming](docs/gaps.md). |
 
 ## Build and test
