@@ -8,9 +8,9 @@ None of them deploys anything billable: no GPUs and no model deployments.
 
 | Folder | Bug | Upstream issue |
 | --- | --- | --- |
-| [`foundry-project-waitfor`](foundry-project-waitfor/apphost.cs) | Stock Foundry: `project` shows Running, and `WaitFor(project)` releases, before the project's own ARM deployment finishes. | [microsoft/aspire#ISSUE1](https://github.com/microsoft/aspire/issues/ISSUE1) |
-| [`child-running-before-provisioned`](child-running-before-provisioned/apphost.cs) | Same bug with a 30-line custom `IResourceWithParent` Bicep child. It's deterministic and quicker than Foundry (no capability host). | [microsoft/aspire#ISSUE1](https://github.com/microsoft/aspire/issues/ISSUE1) |
-| [`drift-probe-unlisted-type`](drift-probe-unlisted-type/apphost.cs) | The second `aspire run` fails with `InvalidOperationException: Invalid resource type ...` when a cached `id` output's type isn't in the provider's registered types. | [microsoft/aspire#ISSUE2](https://github.com/microsoft/aspire/issues/ISSUE2) |
+| [`foundry-project-waitfor`](foundry-project-waitfor/apphost.cs) | Stock Foundry: `project` shows Running, and `WaitFor(project)` releases, before the project's own ARM deployment finishes. | [microsoft/aspire#22886](https://github.com/microsoft/aspire/issues/22886) |
+| [`child-running-before-provisioned`](child-running-before-provisioned/apphost.cs) | Same bug with a 30-line custom `IResourceWithParent` Bicep child. It's deterministic and quicker than Foundry (no capability host). | [microsoft/aspire#22886](https://github.com/microsoft/aspire/issues/22886) |
+| [`drift-probe-unlisted-type`](drift-probe-unlisted-type/apphost.cs) | The second `aspire run` fails with `InvalidOperationException: Invalid resource type ...` when a cached `id` output's type isn't in the provider's registered types. | [microsoft/aspire#22887](https://github.com/microsoft/aspire/issues/22887) |
 
 ## Running
 

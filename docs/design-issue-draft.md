@@ -53,22 +53,12 @@ A CLI-backed custom resource bypasses Aspire's provisioning. You lose Bicep and 
 - **Scale-to-zero** isn't on-demand. Capacity 0 is accepted but inference then returns 404, and scaling back to 1 took ~35 minutes.
 - **Model bake-off:** gemma-4-26B-A4B-it, Qwen3.8-27B, gpt-oss-20b, and granite-4.2-30b all deployed on one A100. Gemma was the most reliable for tool-calling chat. Details are in the prototype's `docs/spikes.md`.
 
-## Bug found: account state propagates to separately provisioned children
+## Related bugs (filed separately)
 
-`AzureProvisioningController.PublishUpdateToResourceTreeAsync` publishes an Azure resource's state to every `IResourceWithParent` descendant. When the account finishes provisioning, each child is marked `Running`.
+The live run hit two Aspire provisioning bugs. They are filed as separate issues with free single-file repros, so this issue stays about the feature design:
 
-That is right for children provisioned inside the parent's module (standard deployments). It is wrong for children that have their own module, which are provisioned later. In the prototype, the managed compute deployment initially derived from `AzureProvisionableAspireResourceWithParent<,>`, so `WaitFor(chat)` released the web app about 20 minutes before the GPU deployment existed.
-
-Foundry's `ProjectResource` and `ConnectionResource` use the same base class with their own modules, so they are probably affected too.
-
-**Suggested fix:** in that propagation, skip descendants that are themselves `IAzureResource`s with their own provisioning, and let their own provisioning report their state. The prototype works around this with `WithParentRelationship` and a plain `Parent` property instead of `IResourceWithParent`.
-
-## Bug found: drift probe throws for child resource types
-
-On restart, `AzureProvisioningController` checks whether a cached deployment still exists (`IsMissingCachedResourceAsync`). It reads the cached `id` output and calls `ArmClient`'s generic `GetAsync`. That resolves the api-version from the provider's registered resource types. `accounts/managedComputeDeployments` isn't listed, so the call throws `InvalidOperationException: Invalid resource type …`. Only `RequestFailedException` and `CredentialUnavailableException` are caught, so the resource shows "Failed to Provision" on every restart.
-
-**Suggested fix:** treat `InvalidOperationException` as "unknown" (keep the cache), or pass an explicit api-version for the resource. The prototype works around it by outputting `resourceId` instead of `id`, which gives up drift detection.
-
+- microsoft/aspire#22886: separately provisioned `IResourceWithParent` children, including stock Foundry projects, show `Running` and release `WaitFor` when the parent finishes, before their own module deploys. The prototype works around it with `WithParentRelationship` and a plain `Parent` property.
+- microsoft/aspire#22887: the run-mode drift probe throws `InvalidOperationException: Invalid resource type …` on restart when a cached `id` output's type (e.g. `accounts/managedComputeDeployments`) isn't in the provider's registered types. The prototype works around it by outputting `resourceId` instead of `id`.
 ## Default capacity throttles the AI Chat template
 
 `AddDeployment` defaults to `SkuCapacity = 1`, which is 1K tokens per minute for `text-embedding-3-small`. With that default, the `aichatweb --aspire` ingestion is throttled on first run. The prototype sets 50. Consider a larger default, or set it in the template.
